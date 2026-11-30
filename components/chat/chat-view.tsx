@@ -24,6 +24,8 @@ import { COMPOSER_NOTE, MONEY_FOLLOWUP, SOLVED_FOLLOWUP, STUCK_FOLLOWUP } from "
 import { ATTACH_NOTICE, IMAGE_ACCEPT, IMAGE_ONLY_TEXT, PER_MESSAGE, deleteImage, isAcceptedType, maskAssistantText, prepareImage, splitUserText, uploadErrorText, uploadImage, type Attachment, type UploadError } from "./images";
 import type { Entry, Surface } from "./events";
 import { useChatEvents } from "./events";
+import { StartScreen } from "./start-screen";
+import { startersFor } from "./starters";
 
 type Msg = { id: string; role: "user" | "assistant"; parts: readonly any[]; metadata?: { turnId?: string; status?: string; optimistic?: true } };
 type Limit = { code: string; retryAfter?: number };
@@ -323,6 +325,7 @@ export function ChatView({ user, me, entry, surface, initialQuestion, pendingRep
   const docsHref = inApp ? "/?embed=app" : "/";
   const userMessages = messages.filter((m) => m.role === "user").length;
   const left = Math.max(0, me.limits.day.max - me.limits.day.used);
+  const starters = useMemo(() => startersFor(entry), [entry]);
 
   return (
     <div className="chat-thread">
@@ -330,8 +333,13 @@ export function ChatView({ user, me, entry, surface, initialQuestion, pendingRep
         {chip && <Appear key={`chip-${chip.text}`} kind="fade" className="flex justify-end"><Pill tone={chip.tone}>{chip.text}</Pill></Appear>}
         {messages.length === 0 && !limit && (
           <Appear key="intro" kind="fade" className="chat-empty">
-            <AssistantHeader />
-            <p>Ask about installing a distro, the desktop, Termux, or an error you see. Answers come from the Andronix docs.</p>
+            <StartScreen starters={starters} disabled={running || ended || uploading || cooling || sending}
+              onPick={(index) => {
+                const s = starters[index];
+                if (!s || running || ended || uploading || cooling || sending) return;
+                events.track("chat_starter_tapped", { index });
+                send(s.text);
+              }} />
           </Appear>
         )}
         {(attachState === "offer" || attachState === "busy") && (

@@ -14,6 +14,8 @@ type PageEvents = {
   chat_signin_completed: { method: "google" | "email" | "handoff" };
   chat_code_check: { chat_id: string; blocks: number; unverified: number };
   chat_rating_prompt: { action: "shown" | "rate" | "dismiss" };
+  /** index of the tapped starter card (0-3); never its text */
+  chat_starter_tapped: { index: number };
 };
 
 export function useChatEvents(entry: Entry, surface: Surface) {

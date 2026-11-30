@@ -20,6 +20,7 @@
     "chat_image_rejected",
     "chat_gap_reported",
     "chat_rating_prompt",
+    "chat_starter_tapped",
     "chat_budget",
     "chat_link_sent"
   ],
@@ -68,6 +69,9 @@
     },
     {
       "$ref": "#/$defs/chat_rating_prompt"
+    },
+    {
+      "$ref": "#/$defs/chat_starter_tapped"
     },
     {
       "$ref": "#/$defs/chat_budget"
@@ -974,6 +978,43 @@
                 "rate",
                 "dismiss"
               ]
+            }
+          }
+        }
+      },
+      "required": [
+        "name",
+        "properties"
+      ],
+      "additionalProperties": false
+    },
+    "chat_starter_tapped": {
+      "type": "object",
+      "x-sender": "page",
+      "x-profile": true,
+      "properties": {
+        "name": {
+          "const": "chat_starter_tapped"
+        },
+        "properties": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "entry",
+            "surface",
+            "index"
+          ],
+          "properties": {
+            "entry": {
+              "$ref": "#/$defs/entry"
+            },
+            "surface": {
+              "$ref": "#/$defs/surface"
+            },
+            "index": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3
             }
           }
         }
