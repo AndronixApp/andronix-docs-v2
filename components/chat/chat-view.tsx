@@ -20,7 +20,7 @@ import { attachReport, chatIdFor, fileTicket, sendFeedback, type Me } from "./ap
 import { retrievedUnits } from "./verify";
 import { reportChip } from "./report-chip";
 import { refusalKey } from "./refusals";
-import { COMPOSER_NOTE, MONEY_FOLLOWUP, SOLVED_FOLLOWUP, STUCK_FOLLOWUP } from "./copy";
+import { COMPOSER_NOTE, COMPOSER_PLACEHOLDER, COMPOSER_PLACEHOLDER_FOLLOWUP, MONEY_FOLLOWUP, SOLVED_FOLLOWUP, STUCK_FOLLOWUP } from "./copy";
 import { ATTACH_NOTICE, IMAGE_ACCEPT, IMAGE_ONLY_TEXT, PER_MESSAGE, deleteImage, isAcceptedType, maskAssistantText, prepareImage, splitUserText, uploadErrorText, uploadImage, type Attachment, type UploadError } from "./images";
 import type { Entry, Surface } from "./events";
 import { useChatEvents } from "./events";
@@ -486,7 +486,7 @@ export function ChatView({ user, me, entry, surface, initialQuestion, pendingRep
           value={draft}
           onChange={(e) => setDraft(e.target.value.slice(0, 2000))}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); (e.currentTarget.form as HTMLFormElement).requestSubmit(); } }}
-          placeholder={messages.length ? "Ask a follow-up" : "Type your question"}
+          placeholder={messages.length ? COMPOSER_PLACEHOLDER_FOLLOWUP : COMPOSER_PLACEHOLDER}
           rows={Math.min(5, Math.max(draft.split("\n").length, Math.ceil(draft.length / 48), 1))}
           disabled={ended}
         />

@@ -90,7 +90,7 @@ export const DEFAULT_LIMITS: Limits = {
   tiers: {
     free: { minute: 3, day: 10, month: 60, costDayMicros: 300_000 },
     owner: { minute: 3, day: 30, month: 300, costDayMicros: 1_000_000 },
-    new: { minute: 3, day: 3, month: 30, costDayMicros: 100_000 },
+    new: { minute: 3, day: 10, month: 30, costDayMicros: 100_000 },
     staff: { minute: 10, day: 200, month: 2000, costDayMicros: 3_000_000 },
   },
   turnsPerChat: 12,

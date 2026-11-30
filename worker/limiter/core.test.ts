@@ -7,10 +7,10 @@ import { DEFAULT_LIMITS } from "../env.ts";
 const T0 = Date.UTC(2026, 10, 10, 12, 0, 0);
 const MIN = 60_000;
 
-function setup(now = T0) {
+function setup(now = T0, limits = DEFAULT_LIMITS) {
   const clock = { now };
   const store = new MapStore();
-  const core = new LimiterCore(store, DEFAULT_LIMITS, () => clock.now);
+  const core = new LimiterCore(store, limits, () => clock.now);
   return { core, clock, store };
 }
 const who = (over: Partial<Who> = {}): Who => ({ uid: "u1", tier: "free", staff: false, ip: "1.1.1.1", newAccount: false, issuedAt: T0 - MIN, ...over });
@@ -39,9 +39,9 @@ test("rate_minute: 4th message in a minute", () => {
   assert.equal(code(core.admitCreate(who(), crypto.randomUUID())), "rate_minute");
 });
 
-test("new/unverified: 3/day → new_account; owner 30; staff 200", () => {
+test("new/unverified: 10/day → new_account; owner 30; staff 200", () => {
   const { core, clock } = setup();
-  assert.deepEqual(sendSpread(core, clock, who({ uid: "n", tier: "new", newAccount: true }), 4), ["ok", "ok", "ok", "new_account"]);
+  assert.deepEqual(sendSpread(core, clock, who({ uid: "n", tier: "new", newAccount: true }), 11), [...Array(10).fill("ok"), "new_account"]);
   const owner = sendSpread(core, clock, who({ uid: "o", tier: "owner" }), 31);
   assert.equal(owner.filter((x) => x === "ok").length, 30);
   assert.equal(owner[30], "rate_day");
@@ -49,10 +49,9 @@ test("new/unverified: 3/day → new_account; owner 30; staff 200", () => {
   assert.equal(staff.filter((x) => x === "ok").length, 200);
 });
 
-test("verify upgrades the tier immediately: unverified 3 then free up to 10", () => {
+test("verify switches the tier immediately: unverified 3, then free counts on the same day up to 10", () => {
   const { core, clock } = setup();
   sendSpread(core, clock, who({ tier: "new", newAccount: true }), 3);
-  assert.equal(code(core.admitCreate(who({ tier: "new", newAccount: true }), crypto.randomUUID())), "new_account");
   const after = sendSpread(core, clock, who({ tier: "free" }), 8);
   assert.deepEqual(after, [...Array(7).fill("ok"), "rate_day"]);
 });
@@ -87,8 +86,9 @@ test("create replay never re-binds: the session keeps its turns, report and feed
 });
 
 test("QA-1 B1 repro: an id used on S2 and sent to S1 is a new message and hits every limit", () => {
-  const { core, clock } = setup();
-  const w = who({ tier: "new", newAccount: true }); // 3/day, like the live account
+  // the repro ran at the old 3/day new-account limit; pin it so the id lands on the last allowed message
+  const { core, clock } = setup(T0, { ...DEFAULT_LIMITS, tiers: { ...DEFAULT_LIMITS.tiers, new: { ...DEFAULT_LIMITS.tiers.new, day: 3 } } });
+  const w = who({ tier: "new", newAccount: true });
   ok(core.admitCreate(w)); core.bindSession("u1", "S1", "docs"); core.turnEnded("S1");
   clock.now += MIN;
   ok(core.admitCreate(w)); core.bindSession("u1", "S2", "docs"); core.turnEnded("S2");

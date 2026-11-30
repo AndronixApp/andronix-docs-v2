@@ -62,7 +62,7 @@ export function VerifyEmailCard({ email, onSend, sent, onRecheck }: { email: str
     <Card>
       <Pill tone="muted">Unverified email</Pill>
       <p className="chat-card-title">Verify your email for more questions</p>
-      <p className="chat-muted">Accounts with an unverified email get 3 questions a day. Verify {email} to get the full limit.</p>
+      <p className="chat-muted">Accounts with an unverified email get 10 questions a day. Verify {email} to get the full limit.</p>
       <div className="flex flex-col gap-2">
         {!sent ? <Secondary onClick={onSend}>Verify email</Secondary> : <Secondary onClick={onRecheck}>I verified it</Secondary>}
         {sent && <p className="chat-small">We sent a link to {email}. Open it, then come back here.</p>}
@@ -118,7 +118,7 @@ export function LimitCard({ code, retryAfter, dayMax, onSupport, docsHref, inApp
     : code === "new_ip" ? "Too many new accounts on this network today"
     : code === "streams" ? "Too many chats open"
     : "Limit reached";
-  const extra = code === "new_account" ? " Accounts under a day old, or with an unverified email, get 3 questions a day." : "";
+  const extra = code === "new_account" ? " Accounts under a day old, or with an unverified email, get 10 questions a day." : "";
   return (
     <Card>
       <Pill tone="warn">Limit reached</Pill>
