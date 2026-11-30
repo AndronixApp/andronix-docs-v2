@@ -61,8 +61,8 @@ export function VerifyEmailCard({ email, onSend, sent, onRecheck }: { email: str
   return (
     <Card>
       <Pill tone="muted">Unverified email</Pill>
-      <p className="chat-card-title">Verify your email for more questions</p>
-      <p className="chat-muted">Accounts with an unverified email get 10 questions a day. Verify {email} to get the full limit.</p>
+      <p className="chat-card-title">Verify your email for more</p>
+      <p className="chat-muted">Unverified accounts get 10 questions a day and 30 a month. Verify {email} to double the monthly limit and send screenshots.</p>
       <div className="flex flex-col gap-2">
         {!sent ? <Secondary onClick={onSend}>Verify email</Secondary> : <Secondary onClick={onRecheck}>I verified it</Secondary>}
         {sent && <p className="chat-small">We sent a link to {email}. Open it, then come back here.</p>}
